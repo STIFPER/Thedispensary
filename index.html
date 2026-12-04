@@ -2949,7 +2949,14 @@
             className:
               "min-h-screen flex flex-col pb-10 bg-[#1d1e1e] text-white",
           },
-          XMAS_ON && /*#__PURE__*/ React.createElement(XmasSnowFront),
+          // Portalled to <body>: #root has content-visibility:auto, which makes it the
+          // containing block for position:fixed, so inside #root this overlay would only
+          // cover the top of the page (same reason the promo button is portalled).
+          XMAS_ON &&
+            ReactDOM.createPortal(
+              /*#__PURE__*/ React.createElement(XmasSnowFront),
+              document.body,
+            ),
           menuError &&
             /*#__PURE__*/ React.createElement(
               "div",
