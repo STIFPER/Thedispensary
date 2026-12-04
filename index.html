@@ -201,28 +201,36 @@
           box-shadow: 0 0 10px 2px var(--c);
         }
       }
-      .xm-flake {
+      /* Snowfall: one fixed overlay in FRONT of the whole page (above the menu cards,
+         below the promo button, the nav and any modal). transform-only, so it is cheap. */
+      .xm-snowfront {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .xm-fall {
         position: absolute;
-        top: -4%;
+        top: 0;
         border-radius: 50%;
         background: #fff;
         opacity: 0;
-        animation: xmFall var(--d) linear infinite;
+        will-change: transform;
+        animation: xmFallT var(--d) linear infinite;
         animation-delay: var(--dl);
       }
-      @keyframes xmFall {
+      @keyframes xmFallT {
         0% {
-          top: -4%;
-          margin-left: 0;
+          transform: translate3d(0, -6vh, 0);
           opacity: 0;
         }
-        10%,
-        90% {
+        8%,
+        92% {
           opacity: var(--o);
         }
         100% {
-          top: 104%;
-          margin-left: var(--sw);
+          transform: translate3d(var(--sw), 106vh, 0);
           opacity: 0;
         }
       }
@@ -276,7 +284,7 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .xm-flake,
+        .xm-fall,
         .xm-santa {
           display: none;
         }
@@ -2685,26 +2693,23 @@
           ),
         );
       };
-      const XmasSnow = () =>
+      const XmasSnowFront = () =>
         sv(
           "div",
-          {
-            className: "absolute top-0 -z-10 pointer-events-none overflow-hidden",
-            style: { left: "calc(50% - 50vw)", width: "100vw", height: "100%" },
-          },
-          Array.from({ length: 46 }, (_, i) => {
+          { className: "xm-snowfront", "aria-hidden": "true" },
+          Array.from({ length: 70 }, (_, i) => {
             const sz = 2 + (i % 3);
             return sv("span", {
               key: i,
-              className: "xm-flake",
+              className: "xm-fall",
               style: {
                 left: `${(i * 37 + 11) % 100}%`,
                 width: sz,
                 height: sz,
-                "--d": `${9 + (i % 7) * 1.6}s`,
-                "--dl": `${-((i * 1.9) % 13)}s`,
-                "--sw": `${((i % 5) - 2) * 9}px`,
-                "--o": `${0.35 + (i % 4) * 0.15}`,
+                "--d": `${11 + (i % 7) * 2.1}s`,
+                "--dl": `${-((i * 2.3) % 17)}s`,
+                "--sw": `${((i % 5) - 2) * 14}px`,
+                "--o": `${0.32 + (i % 4) * 0.13}`,
               },
             });
           }),
@@ -2729,7 +2734,6 @@
               },
             }),
           ),
-          sv(XmasSnow),
           sv(XmasSantaStage),
           sv(XmasLights),
         );
@@ -2945,6 +2949,7 @@
             className:
               "min-h-screen flex flex-col pb-10 bg-[#1d1e1e] text-white",
           },
+          XMAS_ON && /*#__PURE__*/ React.createElement(XmasSnowFront),
           menuError &&
             /*#__PURE__*/ React.createElement(
               "div",
