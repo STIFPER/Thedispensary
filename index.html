@@ -1345,6 +1345,7 @@
               /*#__PURE__*/ React.createElement(CornerDecor, {
                 size: 54,
                 flip: true,
+                seed: SNOW_SEED[title] ?? 0,
               }),
               spider &&
                 HALLOWEEN_ON &&
@@ -2495,18 +2496,45 @@
             strokeLinejoin: "round",
           }),
         );
-      const SnowCorner = ({ size = 54, flipY = false }) =>
-        sv(
+      // Snow cap for a box corner: a soft, puffy drift with a rounded outer end, a
+      // scalloped underside and a few rounded drips hanging down. Four variants
+      // (different bump sizes and drips) so neighbouring boxes are not identical;
+      // `seed` picks one. A faint blue shadow under it gives depth.
+      const SNOW_VARIANTS = [{"r": [6.2, 7.6, 6.6, 7.8, 6.4], "drips": [[30, 12, 5.0], [52, 9, 4.5]]}, {"r": [6.8, 6.2, 7.8, 6.4, 7.2], "drips": [[24, 10, 4.5], [44, 14, 5.3], [63, 8, 4.2]]}, {"r": [6.4, 7.4, 6.0, 7.0, 7.6], "drips": [[36, 11, 4.8], [58, 13, 5.3]]}, {"r": [7.0, 6.4, 7.4, 6.2, 6.8], "drips": [[26, 9, 4.5], [40, 7, 4.2], [60, 12, 5.0]]}];
+      const SNOW_SEED = { SATIVA: 0, INDICA: 1, HYBRID: 2, CBD: 3, COMPOUND: 2 };
+      const SnowCorner = ({ size = 54, flipY = false, seed = 0 }) => {
+        const v = SNOW_VARIANTS[Math.abs(seed) % 4];
+        const cxs = [21, 32, 44, 56, 67];
+        const shapes = (fill, dy) => [
+          sv("rect", { key: "r", x: 16, y: dy, width: 56, height: 9, fill }),
+          sv("circle", { key: "a", cx: 14, cy: 5.5 + dy, r: 6.8, fill }),
+          ...cxs.map((cx, i) =>
+            sv("circle", { key: "c" + i, cx, cy: 9 + dy, r: v.r[i], fill }),
+          ),
+          ...v.drips.map(([x, len, w], i) =>
+            sv("rect", {
+              key: "d" + i,
+              x: x - w / 2,
+              y: 10 + dy,
+              width: w,
+              height: len,
+              rx: w / 2,
+              fill,
+            }),
+          ),
+        ];
+        return sv(
           "svg",
-          svgBase(size, Math.round(size * 0.42), "0 0 64 27", {
-            style: { display: "block", transform: flipY ? "scaleY(-1)" : "none" },
+          svgBase(size, Math.round(size * 0.39), "0 0 72 28", {
+            style: {
+              display: "block",
+              transform: flipY ? "scaleY(-1)" : "none",
+            },
           }),
-          sv("path", {
-            d: "M0,0 H64 V13 C60,22 54,11 48,15 C43,19 38,9 32,13 C26,17 19,7 12,12 C7,16 3,12 0,9 Z",
-            fill: "#ffffff",
-            fillOpacity: 0.92,
-          }),
+          sv("g", { fill: "#bcd0e8", opacity: 0.55 }, shapes("#bcd0e8", 1.6)),
+          sv("g", null, shapes("#ffffff", 0)),
         );
+      };
       const CornerDecor = (p) => (HALLOWEEN_ON ? sv(Cobweb, p) : sv(SnowCorner, p));
       // Santa in his sleigh, pulled by Rudolph (glowing nose), flying to the right.
       const SantaSleigh = ({ size = 100 }) =>
@@ -2579,7 +2607,12 @@
       const XmasSantaStage = () =>
         sv(
           "div",
-          { className: "absolute inset-0 -z-10 overflow-hidden pointer-events-none" },
+          {
+            // full-bleed, so Santa enters and leaves at the real screen edges on
+            // wide monitors (the header itself is only 1400px wide)
+            className: "absolute top-0 h-full -z-10 overflow-hidden pointer-events-none",
+            style: { left: "calc(50% - 50vw)", width: "100vw" },
+          },
           sv(
             "div",
             { className: "hw-zone hw-zone-l" },
@@ -2680,13 +2713,22 @@
         sv(
           React.Fragment,
           null,
-          sv("div", {
-            className: "hw-glow absolute inset-x-0 top-0 h-full -z-10",
-            style: {
-              background:
-                "radial-gradient(ellipse 55% 70% at 25% 18%, rgba(230,57,70,0.18), transparent 70%), radial-gradient(ellipse 55% 70% at 75% 18%, rgba(47,158,107,0.2), transparent 70%)",
+          // full-bleed (the header is only 1400px wide), clipped so the breathing
+          // animation can never add a horizontal scrollbar
+          sv(
+            "div",
+            {
+              className: "absolute top-0 h-full -z-10 overflow-hidden pointer-events-none",
+              style: { left: "calc(50% - 50vw)", width: "100vw" },
             },
-          }),
+            sv("div", {
+              className: "hw-glow absolute inset-0",
+              style: {
+                background:
+                  "radial-gradient(ellipse 50% 75% at 22% 20%, rgba(230,57,70,0.2), transparent 72%), radial-gradient(ellipse 50% 75% at 78% 20%, rgba(47,158,107,0.22), transparent 72%)",
+              },
+            }),
+          ),
           sv(XmasSnow),
           sv(XmasSantaStage),
           sv(XmasLights),
@@ -3235,6 +3277,7 @@
                       size: 64,
                       flip: true,
                       flipY: true,
+                      seed: 3,
                     }),
                   ),
               ),
@@ -3347,6 +3390,7 @@
                         /*#__PURE__*/ React.createElement(CornerDecor, {
                           size: 54,
                           flip: true,
+                          seed: 1,
                         }),
                       ),
                   ),
