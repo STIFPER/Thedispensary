@@ -177,6 +177,115 @@
         }
       }
 
+      /* 🎄 CHRISTMAS CAMPAIGN — header + box decoration only, same rules as Halloween:
+         on only inside its FESTIVALS window, removes itself afterwards, never reads
+         menu.json. Retire = delete this block, the Xmas*/Christmas* components and XMAS_ON. */
+      .xm-bulb {
+        position: absolute;
+        width: 7px;
+        height: 11px;
+        margin-left: -3.5px;
+        border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+        background: var(--c);
+        box-shadow: 0 0 8px 1px var(--c);
+        animation: xmTwinkle 2.8s ease-in-out infinite;
+      }
+      @keyframes xmTwinkle {
+        0%,
+        100% {
+          opacity: 0.5;
+          box-shadow: 0 0 3px var(--c);
+        }
+        50% {
+          opacity: 1;
+          box-shadow: 0 0 10px 2px var(--c);
+        }
+      }
+      .xm-flake {
+        position: absolute;
+        top: -4%;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0;
+        animation: xmFall var(--d) linear infinite;
+        animation-delay: var(--dl);
+      }
+      @keyframes xmFall {
+        0% {
+          top: -4%;
+          margin-left: 0;
+          opacity: 0;
+        }
+        10%,
+        90% {
+          opacity: var(--o);
+        }
+        100% {
+          top: 104%;
+          margin-left: var(--sw);
+          opacity: 0;
+        }
+      }
+      .xm-pulse {
+        filter: drop-shadow(0 0 4px rgba(255, 210, 74, 0.55));
+        animation: xmPulse 3.4s ease-in-out infinite;
+      }
+      @keyframes xmPulse {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 3px rgba(255, 210, 74, 0.4));
+        }
+        50% {
+          filter: drop-shadow(0 0 8px rgba(255, 210, 74, 0.95));
+        }
+      }
+      /* Santa's sleigh: crosses the left gutter, then the right one, then rests a few
+         seconds (one trip = --cyc). Same side "zones" as the Halloween fliers, so it
+         never passes over text; phones get a small one in the thin strip on top. */
+      .xm-santa {
+        position: absolute;
+        top: 0;
+        left: -130px;
+        opacity: 0.92;
+        filter: drop-shadow(0 0 5px rgba(255, 210, 74, 0.35));
+        animation: xmSanta var(--cyc, 60s) linear infinite;
+        animation-delay: var(--dl, 0s);
+      }
+      @keyframes xmSanta {
+        0% {
+          left: -130px;
+        }
+        45%,
+        100% {
+          left: 100%;
+        }
+      }
+      @media (max-width: 1023px) {
+        .xm-santa {
+          top: 2px !important;
+          --cyc: 36s;
+        }
+        .xm-santa svg {
+          width: 66px;
+          height: auto;
+        }
+      }
+      @media (max-width: 640px) {
+        .xm-bulb.xm-odd {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xm-flake,
+        .xm-santa {
+          display: none;
+        }
+        .xm-bulb,
+        .xm-pulse {
+          animation: none;
+        }
+      }
+
       /* 🎃 HALLOWEEN CAMPAIGN — header decoration only (see HalloweenHeader).
          Remove this block, the Halloween* components and HALLOWEEN_ON to retire
          it; it also switches itself off after HALLOWEEN_END in the script. */
@@ -1175,7 +1284,12 @@
       // Halloween mascot beside a box title: "witch" = Baba Yaga pumpkin in a
       // witch hat, "ghost" = little Casper. Renders nothing off-season.
       const HwMascot = ({ kind, size = 20 }) =>
-        !HALLOWEEN_ON
+        XMAS_ON
+          ? React.createElement(kind === "ghost" ? XmasGift : XmasTree, {
+              size,
+              className: "xm-pulse shrink-0",
+            })
+          : !HALLOWEEN_ON
           ? null
           : kind === "ghost"
             ? React.createElement(Ghost, {
@@ -1199,7 +1313,7 @@
         /*#__PURE__*/ React.createElement(
           "div",
           {
-            className: `flex justify-between items-center px-4 py-2 border-b border-white/10 ${HALLOWEEN_ON ? "relative overflow-hidden" : ""}`,
+            className: `flex justify-between items-center px-4 py-2 border-b border-white/10 ${FESTIVAL_ON ? "relative overflow-hidden" : ""}`,
             style: {
               backgroundColor: bgColor,
             },
@@ -1221,18 +1335,19 @@
             className:
               "font-inter font-bold text-white/60 text-[10px] md:text-xs uppercase tracking-[0.2em]",
           }),
-          HALLOWEEN_ON &&
+          FESTIVAL_ON &&
             /*#__PURE__*/ React.createElement(
               "div",
               {
                 className:
                   "absolute top-0 right-0 pointer-events-none text-white/30",
               },
-              /*#__PURE__*/ React.createElement(Cobweb, {
+              /*#__PURE__*/ React.createElement(CornerDecor, {
                 size: 54,
                 flip: true,
               }),
               spider &&
+                HALLOWEEN_ON &&
                 /*#__PURE__*/ React.createElement(
                   "div",
                   { className: "absolute top-0 right-[58px]" },
@@ -1758,6 +1873,11 @@
           start: "2026-10-15T00:00:00+07:00",
           end: "2026-11-03T00:00:00+07:00",
         },
+        {
+          id: "christmas",
+          start: "2026-12-04T00:00:00+07:00",
+          end: "2026-12-27T00:00:00+07:00",
+        },
       ];
       const FESTIVAL_FORCE = null;
       const ACTIVE_FESTIVAL = (() => {
@@ -1769,6 +1889,8 @@
         return f ? f.id : null;
       })();
       const HALLOWEEN_ON = ACTIVE_FESTIVAL === "halloween";
+      const XMAS_ON = ACTIVE_FESTIVAL === "christmas";
+      const FESTIVAL_ON = HALLOWEEN_ON || XMAS_ON;
       // Festival palette: warm pumpkin orange + dusky purple against the menu's
       // near-black, with cream for the moon. Soft, not loud — it sits behind the
       // real content.
@@ -2338,6 +2460,248 @@
           "Happy Halloween",
           sv(Ghost, { size: 18 }),
         );
+      // 🎄 CHRISTMAS: tree + gift as the title mascots, snow drifts on the box
+      // corners, a string of twinkling lights and light snowfall behind the title.
+      const XmasTree = ({ size = 20, className }) =>
+        sv(
+          "svg",
+          svgBase(size, size, "0 0 32 32", { className }),
+          sv("rect", { x: 14, y: 27, width: 4, height: 4, fill: "#8b5a2b" }),
+          sv("polygon", { points: "16,14 27,28 5,28", fill: "#1b6e4a" }),
+          sv("polygon", { points: "16,8 25,20 7,20", fill: "#24885c" }),
+          sv("polygon", { points: "16,3 22,12 10,12", fill: "#2f9e6b" }),
+          sv("polygon", {
+            points:
+              "16,0.2 17.3,3 20.3,3.3 18,5.3 18.8,8.2 16,6.7 13.2,8.2 14,5.3 11.7,3.3 14.7,3",
+            fill: "#ffd24a",
+          }),
+          sv("circle", { cx: 12.5, cy: 24, r: 1.7, fill: "#e63946" }),
+          sv("circle", { cx: 20, cy: 25, r: 1.7, fill: "#ffd24a" }),
+          sv("circle", { cx: 16, cy: 18, r: 1.6, fill: "#e63946" }),
+          sv("circle", { cx: 13.5, cy: 12.5, r: 1.2, fill: "#ffd24a" }),
+        );
+      const XmasGift = ({ size = 20, className }) =>
+        sv(
+          "svg",
+          svgBase(size, size, "0 0 32 32", { className }),
+          sv("rect", { x: 5, y: 14, width: 22, height: 15, rx: 1.5, fill: "#d62839" }),
+          sv("rect", { x: 3, y: 10, width: 26, height: 6, rx: 1.5, fill: "#b81e2f" }),
+          sv("rect", { x: 14, y: 10, width: 4, height: 19, fill: "#ffd24a" }),
+          sv("path", {
+            d: "M16 10 C11 10 8 7 10.5 5 C13 3.5 15.5 7 16 10 C16.5 7 19 3.5 21.5 5 C24 7 21 10 16 10Z",
+            fill: "none",
+            stroke: "#ffd24a",
+            strokeWidth: 1.8,
+            strokeLinejoin: "round",
+          }),
+        );
+      const SnowCorner = ({ size = 54, flipY = false }) =>
+        sv(
+          "svg",
+          svgBase(size, Math.round(size * 0.42), "0 0 64 27", {
+            style: { display: "block", transform: flipY ? "scaleY(-1)" : "none" },
+          }),
+          sv("path", {
+            d: "M0,0 H64 V13 C60,22 54,11 48,15 C43,19 38,9 32,13 C26,17 19,7 12,12 C7,16 3,12 0,9 Z",
+            fill: "#ffffff",
+            fillOpacity: 0.92,
+          }),
+        );
+      const CornerDecor = (p) => (HALLOWEEN_ON ? sv(Cobweb, p) : sv(SnowCorner, p));
+      // Santa in his sleigh, pulled by Rudolph (glowing nose), flying to the right.
+      const SantaSleigh = ({ size = 100 }) =>
+        sv(
+          "svg",
+          svgBase(size, size * 0.46, "0 0 120 55", null),
+          // runner
+          sv("path", {
+            d: "M8 46 H50 Q58 46 55 38",
+            fill: "none",
+            stroke: "#ffd24a",
+            strokeWidth: 2.4,
+            strokeLinecap: "round",
+          }),
+          sv("path", {
+            d: "M20 46 V38 M40 46 V38",
+            stroke: "#ffd24a",
+            strokeWidth: 1.6,
+          }),
+          // sack of gifts
+          sv("circle", { cx: 17, cy: 20, r: 8, fill: "#7a4b2a" }),
+          sv("rect", { x: 14, y: 13, width: 6, height: 4, fill: "#ffd24a" }),
+          // sleigh body
+          sv("path", {
+            d: "M12 26 H52 C53 36 46 42 36 42 H24 C16 42 11 35 12 26Z",
+            fill: "#d62839",
+          }),
+          sv("path", {
+            d: "M12 26 H52",
+            stroke: "#ffd24a",
+            strokeWidth: 2,
+            strokeLinecap: "round",
+          }),
+          // Santa
+          sv("rect", { x: 28, y: 15, width: 14, height: 13, rx: 5, fill: "#e63946" }),
+          sv("circle", { cx: 36, cy: 12, r: 4.6, fill: "#f4c9a0" }),
+          sv("path", {
+            d: "M31.600 14 C32 20 40 20 40.400 14 C38 16 34 16 31.600 14Z",
+            fill: "#ffffff",
+          }),
+          sv("path", { d: "M31.400 9.500 C32 1.500 40 1.500 40.600 9.500Z", fill: "#e63946" }),
+          sv("rect", { x: 31, y: 8.500, width: 10, height: 2.400, rx: 1.200, fill: "#ffffff" }),
+          sv("circle", { cx: 41.500, cy: 3.200, r: 2, fill: "#ffffff" }),
+          // reins
+          sv("path", {
+            d: "M52 28 Q70 24 84 30",
+            fill: "none",
+            stroke: "#ffd24a",
+            strokeWidth: 0.9,
+          }),
+          // Rudolph
+          sv("ellipse", { cx: 92, cy: 32, rx: 12, ry: 6.500, fill: "#8b5a2b" }),
+          sv("path", {
+            d: "M82 36 L77 47 M87 38 L85 48 M97 38 L101 47 M101 36 L107 45",
+            stroke: "#8b5a2b",
+            strokeWidth: 2.200,
+            strokeLinecap: "round",
+          }),
+          sv("path", { d: "M100 29 L106 21", stroke: "#8b5a2b", strokeWidth: 3.600, strokeLinecap: "round" }),
+          sv("circle", { cx: 108, cy: 20, r: 4.400, fill: "#8b5a2b" }),
+          sv("path", {
+            d: "M106 16 L103 8 M103 8 L99 6 M104 12 L108 9 M110 16 L113 8",
+            fill: "none",
+            stroke: "#d8b77a",
+            strokeWidth: 1.400,
+            strokeLinecap: "round",
+          }),
+          sv("circle", { cx: 111.800, cy: 21.500, r: 2.200, fill: "#ff3b3b" }),
+        );
+      const XmasSantaStage = () =>
+        sv(
+          "div",
+          { className: "absolute inset-0 -z-10 overflow-hidden pointer-events-none" },
+          sv(
+            "div",
+            { className: "hw-zone hw-zone-l" },
+            sv(
+              "div",
+              { className: "xm-santa", style: { top: 98, "--dl": "0s" } },
+              sv(
+                "div",
+                { className: "hw-bat-y", style: { animationDuration: "3.4s", "--hw-bob": "16px" } },
+                sv(SantaSleigh, { size: 104 }),
+              ),
+            ),
+          ),
+          sv(
+            "div",
+            { className: "hw-zone hw-zone-r" },
+            sv(
+              "div",
+              { className: "xm-santa", style: { top: 98, "--dl": "-30s" } },
+              sv(
+                "div",
+                { className: "hw-bat-y", style: { animationDuration: "3.8s", "--hw-bob": "14px" } },
+                sv(SantaSleigh, { size: 104 }),
+              ),
+            ),
+          ),
+        );
+      const XM_BULBS = ["#ff4d4d", "#34d399", "#ffd24a", "#5aa9ff"];
+      const XmasLights = () => {
+        const N = 36,
+          W = 1440,
+          seg = W / N;
+        let d = "M0,4";
+        for (let i = 0; i < N; i++) d += ` Q${i * seg + seg / 2},20 ${(i + 1) * seg},4`;
+        return sv(
+          "div",
+          {
+            className: "absolute top-0 -z-10 pointer-events-none",
+            style: { left: "calc(50% - 50vw)", width: "100vw", height: 40 },
+          },
+          sv(
+            "svg",
+            {
+              viewBox: `0 0 ${W} 24`,
+              preserveAspectRatio: "none",
+              width: "100%",
+              height: 24,
+              "aria-hidden": "true",
+              style: { position: "absolute", top: 0, left: 0 },
+            },
+            sv("path", {
+              d,
+              fill: "none",
+              stroke: "rgba(255,255,255,0.28)",
+              strokeWidth: 1.4,
+              vectorEffect: "non-scaling-stroke",
+            }),
+          ),
+          Array.from({ length: N }, (_, i) =>
+            sv("span", {
+              key: i,
+              className: "xm-bulb" + (i % 2 ? " xm-odd" : ""),
+              style: {
+                left: `${((i + 0.5) / N) * 100}%`,
+                top: 11,
+                "--c": XM_BULBS[i % 4],
+                animationDelay: `${(i % 4) * -0.7}s`,
+              },
+            }),
+          ),
+        );
+      };
+      const XmasSnow = () =>
+        sv(
+          "div",
+          {
+            className: "absolute top-0 -z-10 pointer-events-none overflow-hidden",
+            style: { left: "calc(50% - 50vw)", width: "100vw", height: "100%" },
+          },
+          Array.from({ length: 46 }, (_, i) => {
+            const sz = 2 + (i % 3);
+            return sv("span", {
+              key: i,
+              className: "xm-flake",
+              style: {
+                left: `${(i * 37 + 11) % 100}%`,
+                width: sz,
+                height: sz,
+                "--d": `${9 + (i % 7) * 1.6}s`,
+                "--dl": `${-((i * 1.9) % 13)}s`,
+                "--sw": `${((i % 5) - 2) * 9}px`,
+                "--o": `${0.35 + (i % 4) * 0.15}`,
+              },
+            });
+          }),
+        );
+      const ChristmasLayer = () =>
+        sv(
+          React.Fragment,
+          null,
+          sv("div", {
+            className: "hw-glow absolute inset-x-0 top-0 h-full -z-10",
+            style: {
+              background:
+                "radial-gradient(ellipse 55% 70% at 25% 18%, rgba(230,57,70,0.18), transparent 70%), radial-gradient(ellipse 55% 70% at 75% 18%, rgba(47,158,107,0.2), transparent 70%)",
+            },
+          }),
+          sv(XmasSnow),
+          sv(XmasSantaStage),
+          sv(XmasLights),
+        );
+      const ChristmasChip = () =>
+        sv(
+          "div",
+          {
+            className:
+              "inline-flex items-center gap-2.5 mb-4 text-[#ffd24a] font-inter font-black text-[10px] md:text-[11px] uppercase tracking-[0.25em]",
+          },
+          sv(XmasTree, { size: 18, className: "xm-pulse" }),
+          "Merry Christmas",
+          sv(XmasGift, { size: 18 }),
+        );
       const App = () => {
         // 🔒 CONTROL PANEL
         const ENABLE_WELCOME = false;
@@ -2593,6 +2957,8 @@
             },
             HALLOWEEN_ON && /*#__PURE__*/ React.createElement(HalloweenLayer),
             HALLOWEEN_ON && /*#__PURE__*/ React.createElement(HalloweenChip),
+            XMAS_ON && /*#__PURE__*/ React.createElement(ChristmasLayer),
+            XMAS_ON && /*#__PURE__*/ React.createElement(ChristmasChip),
             /*#__PURE__*/ React.createElement(
               "h2",
               {
@@ -2858,14 +3224,14 @@
                     ? "(CLICK STRAIN TO ADD • ROLLING SERVICE AVAILABLE)"
                     : "(ROLLING SERVICE AVAILABLE)",
                 ),
-                HALLOWEEN_ON &&
+                FESTIVAL_ON &&
                   /*#__PURE__*/ React.createElement(
                     "div",
                     {
                       className:
                         "absolute bottom-0 right-0 pointer-events-none text-white/25",
                     },
-                    /*#__PURE__*/ React.createElement(Cobweb, {
+                    /*#__PURE__*/ React.createElement(CornerDecor, {
                       size: 64,
                       flip: true,
                       flipY: true,
@@ -2971,14 +3337,14 @@
                         kind: "ghost",
                       }),
                     ),
-                    HALLOWEEN_ON &&
+                    FESTIVAL_ON &&
                       /*#__PURE__*/ React.createElement(
                         "div",
                         {
                           className:
                             "absolute top-0 right-0 pointer-events-none text-white/25",
                         },
-                        /*#__PURE__*/ React.createElement(Cobweb, {
+                        /*#__PURE__*/ React.createElement(CornerDecor, {
                           size: 54,
                           flip: true,
                         }),
